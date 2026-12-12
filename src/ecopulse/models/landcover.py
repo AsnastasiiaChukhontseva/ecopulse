@@ -53,7 +53,9 @@ class LandCoverClassifier:
         if self._model is None:
             from transformers import AutoImageProcessor, AutoModelForImageClassification
 
-            processor = AutoImageProcessor.from_pretrained(MODEL_ID)
+            # В конфиге этой модели не задан crop_pct, а новые версии transformers
+            # без него падают при ресайзе. 0.875 (224/256) — стандарт для ConvNeXt.
+            processor = AutoImageProcessor.from_pretrained(MODEL_ID, crop_pct=0.875)
             model = AutoModelForImageClassification.from_pretrained(MODEL_ID).to(self.device).eval()
             self._model = (processor, model)
         return self._model

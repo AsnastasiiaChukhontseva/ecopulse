@@ -98,5 +98,5 @@ alerts:
   pollution_hours: 3          # сколько часов подряд выше нормы
   species_window_days: 30
   species_drop_ratio: 0.3     # детекций меньше 30% от нормы
-  threat_audio_conf: 0.8
+  threat_audio_conf: 0.7       # подобрано по прогону: бензопила в ESC-50 даёт 0.74
   restricted_zone_classes: ["person", "vehicle"]

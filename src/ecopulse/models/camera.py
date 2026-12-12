@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -60,6 +61,8 @@ class CameraTrapAnalyzer:
 
     def _load_detector(self):
         if self._detector is None:
+            # Отключаем построчный лог ultralytics («0: 1280x1280 1 animal…») для каждого кадра.
+            os.environ.setdefault("YOLO_VERBOSE", "False")
             from PytorchWildlife.models import detection as pw_detection
 
             # Веса (~100 МБ) скачиваются автоматически с Zenodo при первом запуске.
