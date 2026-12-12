@@ -1,0 +1,102 @@
+# Конфигурация ЭкоПульса.
+# Все пороги оповещений вынесены сюда, чтобы эколог мог менять их без правки кода.
+
+territory:
+  name: "Национальный парк «Земля леопарда»"
+  # Упрощённый контур парка (прямоугольник) для демо. Это НЕ официальная граница:
+  # для реального внедрения нужно подставить GeoJSON из кадастра ООПТ.
+  geojson: "data/territory/zemlya_leoparda.geojson"
+  # Центр территории: по нему запрашиваем погоду и качество воздуха.
+  center: { lat: 43.10, lon: 131.10 }
+  # Буфер вокруг границы, в котором термоточки тоже считаются угрозой, км.
+  fire_buffer_km: 5
+
+storage:
+  # Файл базы данных DuckDB. Создаётся автоматически.
+  db_path: "data/ecopulse.duckdb"
+  # Папка для скачанных фото, аудио и снимков.
+  raw_dir: "data/raw"
+
+weather:
+  # Сколько дней истории погоды и качества воздуха загружать из Open-Meteo.
+  history_days: 365
+
+fires:
+  # Публичная выгрузка FIRMS за 7 дней (ключ не нужен).
+  # Если в .env задан FIRMS_MAP_KEY, используется API с выбором периода.
+  public_csv_url: "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Russia_Asia_7d.csv"
+  api_days: 10
+
+satellite:
+  # Тайл Sentinel-2 (сетка MGRS), покрывающий западную часть парка.
+  mgrs_tile: "52TFN"
+  # Небольшое окно анализа внутри парка (lon_min, lat_min, lon_max, lat_max).
+  aoi_bbox: [131.00, 43.00, 131.10, 43.08]
+  # Две даты для сравнения «до / после»: берём ближайшую малооблачную сцену к каждой.
+  date_before: "2024-06-15"
+  date_after: "2025-06-15"
+  max_cloud_percent: 30
+  # Насколько дата сцены может отличаться от целевой, дней.
+  max_days_from_target: 30
+  # Размер фрагмента для классификатора EuroSAT (модель обучена на фрагментах 64x64 px).
+  chip_size_px: 64
+
+camera_traps:
+  # Демо-набор: Caltech Camera Traps из LILA BC (метаданные + изображения в Google Cloud).
+  metadata_url: "https://storage.googleapis.com/public-datasets-lila/caltechcameratraps/labels/caltech_camera_traps.json.zip"
+  image_base_url: "https://storage.googleapis.com/public-datasets-lila/caltech-unzipped/cct_images/"
+  # Сколько кадров скачать для прогона моделей (один кадр ~0.5–1 МБ).
+  sample_size: 60
+  # Камеры набора стоят в Калифорнии. Для демонстрации карты мы условно
+  # размещаем их точками внутри парка (см. README, раздел «Ограничения»).
+  detector_version: "MDV6-yolov9-c"
+  detection_threshold: 0.2
+  # Список видов для zero-shot классификации BioCLIP.
+  # Первая часть: фауна парка, вторая: виды из демо-набора Caltech.
+  species_candidates:
+    - "Panthera pardus orientalis"   # дальневосточный леопард
+    - "Panthera tigris altaica"      # амурский тигр
+    - "Cervus nippon"                # пятнистый олень
+    - "Sus scrofa"                   # кабан
+    - "Capreolus pygargus"           # сибирская косуля
+    - "Nyctereutes procyonoides"     # енотовидная собака
+    - "Meles leucurus"               # азиатский барсук
+    - "Ursus thibetanus"             # гималайский медведь
+    - "Lynx rufus"                   # рыжая рысь
+    - "Canis latrans"                # койот
+    - "Procyon lotor"                # енот-полоскун
+    - "Didelphis virginiana"         # опоссум
+    - "Odocoileus hemionus"          # чернохвостый олень
+    - "Sylvilagus audubonii"         # кролик Одюбона
+    - "Puma concolor"                # пума
+    - "Urocyon cinereoargenteus"     # серая лисица
+    - "Mephitis mephitis"            # полосатый скунс
+
+audio:
+  # Демо-набор: ESC-50 (2000 пятисекундных записей, 50 классов звуков окружающей среды).
+  esc50_url: "https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip"
+  # Какие классы ESC-50 берём в демо: голоса птиц и звуки угроз.
+  esc50_classes: ["chirping_birds", "crow", "rooster", "chainsaw", "engine", "hand_saw"]
+  clips_per_class: 8
+  birdnet_threshold: 0.5
+  # Классы AudioSet, которые считаем угрозой (браконьерство, незаконная рубка).
+  threat_labels: ["Chainsaw", "Gunshot, gunfire", "Engine", "Sawing", "Vehicle"]
+  threat_threshold: 0.3
+
+air_quality_kaggle:
+  # Исторический набор Kaggle для обучения детектора аномалий качества воздуха.
+  dataset: "rohanrao/air-quality-data-in-india"
+  file: "city_day.csv"
+  city: "Delhi"
+
+alerts:
+  # Пороги, о которых договорились в концепции.
+  ndvi_drop: 0.2              # падение NDVI между снимками
+  min_change_area_ha: 0.5     # минимальная площадь изменения, га (0.5, чтобы ловить узкие просеки и дороги)
+  pm25_limit: 35.0            # мкг/м3, порог для демо; ориентир ВОЗ 2021 по суточному PM2.5 — 15
+  no2_limit: 40.0             # мкг/м3, порог для демо; ориентир ВОЗ 2021 по суточному NO2 — 25
+  pollution_hours: 3          # сколько часов подряд выше нормы
+  species_window_days: 30
+  species_drop_ratio: 0.3     # детекций меньше 30% от нормы
+  threat_audio_conf: 0.8
+  restricted_zone_classes: ["person", "vehicle"]

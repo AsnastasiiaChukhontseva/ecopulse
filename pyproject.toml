@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecopulse"
+version = "0.1.0"
+description = "ЭкоПульс: прототип системы мониторинга экосистемы на открытых данных и предобученных моделях"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scikit-learn>=1.3",
+    "duckdb>=1.0",
+    "requests>=2.31",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "rasterio>=1.3",
+    "soundfile>=0.12",
+    "scipy>=1.10",
+    "Pillow>=10.0",
+    "streamlit>=1.50",
+    "plotly>=5.20",
+]
+
+[project.optional-dependencies]
+# Тяжёлые зависимости для предобученных моделей. Ставятся отдельно:
+#   pip install -e ".[ml]"
+ml = [
+    "torch>=2.1",
+    "transformers>=4.40",
+    "open_clip_torch>=2.24",
+    "PytorchWildlife>=1.2",
+    "onnxruntime>=1.17",
+    "huggingface_hub>=0.23",
+    "datasets>=2.19",
+    "kagglehub>=0.2",
+]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+
+[project.scripts]
+ecopulse = "ecopulse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

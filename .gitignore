@@ -1,0 +1,15 @@
+# Данные, которые скачиваются и вычисляются командами ecopulse
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+
+# Секреты
+.env
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
