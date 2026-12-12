@@ -62,10 +62,13 @@ def cmd_eval_landcover(n: int) -> None:
     clf = LandCoverClassifier()
     preds = clf.predict([x.convert("RGB") for x in ds["image"]])
 
-    # Названия классов в датасете и в конфиге модели пишутся по-разному
-    # («Annual Crop» и «AnnualCrop»), поэтому сравниваем без пробелов и регистра.
+    # Названия классов в датасете и в конфиге модели пишутся по-разному:
+    # «Annual Crop» / «AnnualCrop», «Industrial Buildings» / «Industrial»,
+    # «Sea or Lake» / «SeaLake». Приводим оба к одному виду: убираем служебные
+    # слова, пробелы и регистр.
     def norm(s: str) -> str:
-        return s.replace(" ", "").lower()
+        words = [w for w in s.lower().split() if w not in {"buildings", "or"}]
+        return "".join(words)
 
     correct = sum(norm(p) == norm(names[y]) for (p, _), y in zip(preds, ds["label"], strict=True))
     print(f"Точность на {n} кадрах EuroSAT (test): {correct / n:.1%}")
