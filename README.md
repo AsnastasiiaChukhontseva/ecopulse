@@ -55,6 +55,15 @@ streamlit run app/dashboard.py                         # дашборд: http://
 
 Требуется **Python 3.10+**. Видеокарта не нужна: все модели работают на CPU.
 
+> **Intel Mac (x86_64):** PyTorch для этой платформы выпускается только до версии 2.2.2,
+> поэтому используйте Python 3.11 и перед установкой выполните
+> `pip install "torch==2.2.2" "numpy<2"`.
+
+**Без установки — в Google Colab.** Откройте [`notebooks/colab_run.ipynb`](notebooks/colab_run.ipynb)
+в Colab, выполните «Среда выполнения → Выполнить всё» и загрузите архив проекта
+(*Code → Download ZIP*). Ноутбук поставит зависимости, прогонит тесты и весь конвейер
+с моделями и сохранит отчёт с метриками качества.
+
 Есть два варианта установки:
 
 ```bash
@@ -157,6 +166,7 @@ ecopulse/
 ├── config.yaml                 # территория, источники, пороги оповещений
 ├── data/territory/             # контур территории (GeoJSON)
 ├── docs/solution.md            # описание решения
+├── notebooks/colab_run.ipynb   # полный прогон в Google Colab
 ├── src/ecopulse/
 │   ├── cli.py                  # команда ecopulse
 │   ├── pipeline.py             # шаги fetch → analyze → alerts
