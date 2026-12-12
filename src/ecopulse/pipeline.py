@@ -238,6 +238,10 @@ def analyze_satellite(settings: Settings, db: Storage, with_landcover: bool = Tr
 
     # 3. Земной покров по фрагментам 64×64 (модель EuroSAT).
     if with_landcover:
+        try:
+            import torch  # noqa: F401 - проверяем, что установлены пакеты [ml]
+        except ImportError:
+            return report + "; классификация покрова пропущена (нужно pip install -e \".[ml]\")"
         from .models.landcover import LandCoverClassifier, iter_chips, to_rgb
 
         size = int(cfg.get("chip_size_px", 64))
